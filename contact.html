@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chatur Study Zone | Contact</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <h1>Chatur Study Zone</h1>
+        <p class="tag">Your Success, Our Mission</p>
+      </div>
+      <nav class="nav">
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="courses.html">Courses</a>
+        <a href="testseries.html">Test Series</a>
+        <a href="gallery.html">Gallery</a>
+        <a href="contact.html" class="active">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="section container">
+    <h2>Contact Us</h2>
+    <p><strong>Address:</strong> Ramnagar, Nainital, Uttarakhand</p>
+    <p><strong>Phone:</strong> +91 9XXXXXXXXX</p>
+    <p><strong>Email:</strong> info@chaturstudyzone.in</p>
+
+    <h3>Register</h3>
+    <form id="registerForm">
+      <label>Name <input type="text" id="name" required></label>
+      <label>Phone <input type="tel" id="phone" required pattern="[0-9]{10}"></label>
+      <label>Email <input type="email" id="email"></label>
+      <label>Course
+        <select id="courseSelect">
+          <option>SSC</option>
+          <option>Bank Exams</option>
+          <option>Group C / Patwari</option>
+          <option>CTET</option>
+          <option>Army & Police</option>
+        </select>
+      </label>
+      <label>Message <textarea id="message"></textarea></label>
+      <button class="btn primary" type="submit">Submit</button>
+      <button class="btn" type="button" id="exportJSON">Export Registrations</button>
+      <p id="formNote"></p>
+    </form>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© <span id="year"></span> Chatur Study Zone, Ramnagar</p>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>

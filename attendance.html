@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Attendance Tracker</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for the Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- QR Code Generator Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- HTML5 QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.4/umd/html5-qrcode.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+        }
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #4338ca;
+        }
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+        }
+        .input {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+        }
+        /* Custom modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 400px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+    <div class="container flex flex-col md:flex-row gap-8">
+        <!-- Main Application Card -->
+        <div id="main-app" class="card w-full text-center md:flex-1">
+            <h1 class="text-3xl font-bold text-gray-800 mb-6">Real-Time Attendance Tracker</h1>
+            <p class="text-gray-600 mb-8">Choose your role to get started.</p>
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button id="host-btn" class="btn btn-primary shadow-lg" disabled><span>Loading...</span></button>
+                <button id="attendee-btn" class="btn btn-secondary shadow-lg" disabled><span>Loading...</span></button>
+            </div>
+        </div>
+
+        <!-- Host View Card -->
+        <div id="host-view" class="card w-full md:flex-1 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">Host View</h2>
+            <div id="qr-code-display" class="w-64 h-64 bg-gray-200 mx-auto rounded-lg flex items-center justify-center mb-6">
+                <p class="text-gray-500">Generating QR Code...</p>
+            </div>
+            <p class="text-center text-gray-500 mb-4" id="session-id-display"></p>
+            <div class="flex justify-center mb-6">
+                 <button id="refresh-qr-btn" class="btn btn-secondary mr-2">
+                    Refresh QR Code
+                </button>
+                 <button id="host-start-over-btn" class="btn btn-secondary ml-2">
+                    Start Over
+                </button>
+            </div>
+            
+            <h3 class="text-xl font-bold text-gray-800 mb-4 text-center">Attendance List</h3>
+            <div class="bg-gray-50 rounded-lg p-4 max-h-96 overflow-y-auto">
+                <ul id="attendance-list" class="space-y-3">
+                    <!-- Attendance records will be added here dynamically -->
+                    <li id="empty-list-message" class="text-gray-500 text-center">No one has checked in yet.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Attendee View Card -->
+        <div id="attendee-view" class="card w-full md:flex-1 hidden">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">Attendee View</h2>
+            <div id="qr-reader" class="w-full rounded-lg overflow-hidden"></div>
+            <p class="text-center text-gray-500 mt-4">Scan the Host's QR code to check in.</p>
+            <div class="flex justify-center mt-6">
+                 <button id="attendee-start-over-btn" class="btn btn-secondary">
+                    Start Over
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Modal for attendee check-in -->
+    <div id="checkin-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-xl font-bold mb-4">Enter Your Name</h3>
+            <p class="text-sm text-gray-600 mb-4">You have successfully scanned the QR code. Please enter your name to check in.</p>
+            <input type="text" id="attendee-name" placeholder="Your Full Name" class="input w-full mb-4">
+            <button id="checkin-submit-btn" class="btn btn-primary w-full">Check In</button>
+            <p id="checkin-message" class="text-sm text-center mt-4"></p>
+        </div>
+    </div>
+
+    <!-- Custom Modal for error messages -->
+    <div id="error-modal" class="modal">
+        <div class="modal-content text-center">
+            <h3 class="text-xl font-bold mb-4 text-red-600">Error</h3>
+            <p id="error-message" class="text-sm text-gray-600 mb-4"></p>
+            <button id="error-ok-btn" class="btn btn-primary w-full">OK</button>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, collection, onSnapshot, query, serverTimestamp, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global variables provided by the Canvas environment
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // UI elements
+        const mainApp = document.getElementById('main-app');
+        const hostBtn = document.getElementById('host-btn');
+        const attendeeBtn = document.getElementById('attendee-btn');
+        const hostView = document.getElementById('host-view');
+        const attendeeView = document.getElementById('attendee-view');
+        const qrCodeDisplay = document.getElementById('qr-code-display');
+        const sessionIdDisplay = document.getElementById('session-id-display');
+        const refreshQrBtn = document.getElementById('refresh-qr-btn');
+        const hostStartOverBtn = document.getElementById('host-start-over-btn');
+        const attendeeStartOverBtn = document.getElementById('attendee-start-over-btn');
+        const attendanceList = document.getElementById('attendance-list');
+        const emptyListMessage = document.getElementById('empty-list-message');
+        const checkinModal = document.getElementById('checkin-modal');
+        const attendeeNameInput = document.getElementById('attendee-name');
+        const checkinSubmitBtn = document.getElementById('checkin-submit-btn');
+        const checkinMessage = document.getElementById('checkin-message');
+        const errorModal = document.getElementById('error-modal');
+        const errorMessage = document.getElementById('error-message');
+        const errorOkBtn = document.getElementById('error-ok-btn');
+
+        // State variables
+        let userId;
+        let qrCode;
+        let sessionInterval;
+        let currentSessionId = null;
+
+        // Utility functions
+        function showModal(modal, message) {
+            if (message) {
+                if (modal === errorModal) {
+                    errorMessage.textContent = message;
+                } else if (modal === checkinModal) {
+                    checkinMessage.textContent = message;
+                }
+            }
+            modal.style.display = 'flex';
+        }
+
+        function hideModal(modal) {
+            modal.style.display = 'none';
+        }
+
+        // Exponential backoff for Firebase API calls
+        async function fetchWithExponentialBackoff(fetchCall) {
+            const maxRetries = 5;
+            let retries = 0;
+            while (true) {
+                try {
+                    const result = await fetchCall();
+                    return result;
+                } catch (error) {
+                    if (retries >= maxRetries) {
+                        throw error;
+                    }
+                    const delay = Math.pow(2, retries) * 1000;
+                    retries++;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                }
+            }
+        }
+
+        function resetApp() {
+            if (window.html5QrCode) {
+                window.html5QrCode.stop().catch(e => console.warn("Failed to stop scanner:", e));
+            }
+            if (sessionInterval) {
+                clearInterval(sessionInterval);
+            }
+            hostView.classList.add('hidden');
+            attendeeView.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+        }
+
+        // --- Firebase & App Initialization ---
+        async function initializeApp() {
+            try {
+                // Sign in to Firebase using the provided token or anonymously
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (error) {
+                console.error("Firebase Auth Error:", error);
+                showModal(errorModal, "Failed to authenticate with Firebase. Please try again.");
+            }
+        }
+
+        // Wait for auth state to be ready before proceeding
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                hostBtn.disabled = false;
+                hostBtn.querySelector('span').textContent = 'I am the Host';
+                attendeeBtn.disabled = false;
+                attendeeBtn.querySelector('span').textContent = 'I am an Attendee';
+                console.log("Firebase initialized. User ID:", userId);
+            } else {
+                console.log("Not authenticated yet. Waiting...");
+            }
+        });
+
+        // --- Host Functionality ---
+        async function generateSession() {
+            try {
+                // Stop any existing QR code refresh interval
+                if (sessionInterval) {
+                    clearInterval(sessionInterval);
+                }
+
+                // Create a new session document in Firestore
+                const newSessionRef = doc(collection(db, `artifacts/${appId}/public/data/attendance_sessions`));
+                currentSessionId = newSessionRef.id;
+
+                await fetchWithExponentialBackoff(() => setDoc(newSessionRef, {
+                    hostId: userId,
+                    createdAt: serverTimestamp(),
+                    active: true,
+                    // Add a randomized part to prevent caching and easy sharing
+                    randomId: Math.random().toString(36).substring(7)
+                }));
+
+                const qrData = JSON.stringify({
+                    sessionId: currentSessionId,
+                    timestamp: new Date().getTime()
+                });
+
+                // Generate and display the QR code
+                qrCodeDisplay.innerHTML = ''; // Clear previous QR code
+                qrCode = new QRCode(qrCodeDisplay, {
+                    text: qrData,
+                    width: 256,
+                    height: 256,
+                    colorDark: "#000000",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+
+                sessionIdDisplay.textContent = `Session ID: ${currentSessionId}`;
+
+                // Set up real-time listener for attendance
+                setupAttendanceListener(currentSessionId);
+
+                // Refresh the QR code every 30 seconds to prevent screenshots
+                sessionInterval = setInterval(async () => {
+                    const newRandomId = Math.random().toString(36).substring(7);
+                    await fetchWithExponentialBackoff(() => updateDoc(newSessionRef, {
+                        randomId: newRandomId
+                    }));
+                    const updatedQrData = JSON.stringify({
+                        sessionId: currentSessionId,
+                        timestamp: new Date().getTime()
+                    });
+                    qrCode.clear();
+                    qrCode.makeCode(updatedQrData);
+                }, 30000);
+
+            } catch (e) {
+                console.error("Error creating session: ", e);
+                showModal(errorModal, "Failed to start a new session. Please check your network connection.");
+            }
+        }
+
+        function setupAttendanceListener(sessionId) {
+            const attendanceRef = collection(db, `artifacts/${appId}/public/data/attendance_sessions/${sessionId}/attendees`);
+            const q = query(attendanceRef);
+
+            onSnapshot(q, (snapshot) => {
+                let hasAttendees = false;
+                attendanceList.innerHTML = '';
+                const attendees = [];
+                snapshot.forEach((doc) => {
+                    attendees.push(doc.data());
+                });
+
+                // Sort attendees by checkedInAt time locally
+                attendees.sort((a, b) => a.checkedInAt - b.checkedInAt);
+                
+                if (attendees.length > 0) {
+                    hasAttendees = true;
+                    attendees.forEach(attendeeData => {
+                        const li = document.createElement('li');
+                        li.className = 'flex items-center justify-between p-3 bg-white rounded-lg shadow-sm';
+                        const checkedInTime = attendeeData.checkedInAt ? attendeeData.checkedInAt.toDate().toLocaleTimeString() : 'N/A';
+                        li.innerHTML = `
+                            <div class="font-medium text-gray-800">${attendeeData.name}</div>
+                            <div class="text-gray-500 text-sm">Checked In: ${checkedInTime}</div>
+                        `;
+                        attendanceList.appendChild(li);
+                    });
+                }
+
+
+                if (!hasAttendees) {
+                    attendanceList.appendChild(emptyListMessage);
+                }
+            }, (error) => {
+                console.error("Error listening to attendance data: ", error);
+                showModal(errorModal, "Failed to get real-time attendance updates. Check your connection.");
+            });
+        }
+        
+        // --- Attendee Functionality ---
+        function startQrScanner() {
+            // Check if a scanner is already running
+            if (window.html5QrCode) {
+                window.html5QrCode.stop().then(() => {
+                    console.log("Previous scanner stopped.");
+                    initializeScanner();
+                }).catch(err => {
+                    console.warn("Failed to stop previous scanner:", err);
+                    initializeScanner();
+                });
+            } else {
+                initializeScanner();
+            }
+        }
+
+        function initializeScanner() {
+            const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+            window.html5QrCode = new Html5Qrcode("qr-reader");
+
+            window.html5QrCode.start({ facingMode: "environment" }, config,
+                (decodedText, decodedResult) => {
+                    // Success callback
+                    handleScanSuccess(decodedText);
+                },
+                (errorMessage) => {
+                    // Failure or error callback (optional)
+                    // console.warn(`QR Code scanning error: ${errorMessage}`);
+                })
+                .catch(err => {
+                    console.error(`Unable to start QR scanner: ${err}`);
+                    showModal(errorModal, "Unable to start the camera. Please ensure camera permissions are granted and try again.");
+                });
+        }
+
+        async function handleScanSuccess(qrData) {
+            try {
+                // Attempt to parse the QR code data
+                const data = JSON.parse(qrData);
+                const sessionId = data.sessionId;
+
+                if (sessionId) {
+                    // Stop the scanner to prevent multiple scans
+                    await window.html5QrCode.stop();
+                    attendeeNameInput.value = ''; // Clear input
+                    checkinMessage.textContent = ''; // Clear message
+                    checkinModal.dataset.sessionId = sessionId;
+                    showModal(checkinModal);
+                } else {
+                    showModal(errorModal, "Invalid QR code. Please scan a valid attendance QR code.");
+                }
+            } catch (e) {
+                console.error("Error parsing QR data:", e);
+                showModal(errorModal, "Invalid QR code format. Please scan a valid attendance QR code.");
+            }
+        }
+
+        async function submitCheckIn() {
+            const sessionId = checkinModal.dataset.sessionId;
+            const attendeeName = attendeeNameInput.value.trim();
+
+            if (!attendeeName) {
+                checkinMessage.textContent = "Please enter your name.";
+                return;
+            }
+
+            if (!sessionId) {
+                checkinMessage.textContent = "Session ID is missing. Please try scanning again.";
+                return;
+            }
+
+            try {
+                const attendeesRef = collection(db, `artifacts/${appId}/public/data/attendance_sessions/${sessionId}/attendees`);
+                
+                await fetchWithExponentialBackoff(() => addDoc(attendeesRef, {
+                    name: attendeeName,
+                    checkedInAt: serverTimestamp(),
+                    attendeeId: userId
+                }));
+                
+                checkinMessage.textContent = "Check-in successful! Thank you.";
+                attendeeNameInput.value = '';
+                setTimeout(() => {
+                    hideModal(checkinModal);
+                    // It's not necessary to restart the scanner immediately, user can navigate back
+                }, 2000);
+            } catch (e) {
+                console.error("Error submitting attendance: ", e);
+                checkinMessage.textContent = "Failed to check in. Please try again.";
+            }
+        }
+
+        // --- Event Listeners ---
+        hostBtn.addEventListener('click', () => {
+            mainApp.classList.add('hidden');
+            hostView.classList.remove('hidden');
+            generateSession();
+        });
+
+        attendeeBtn.addEventListener('click', () => {
+            mainApp.classList.add('hidden');
+            attendeeView.classList.remove('hidden');
+            startQrScanner();
+        });
+
+        refreshQrBtn.addEventListener('click', generateSession);
+        
+        checkinSubmitBtn.addEventListener('click', submitCheckIn);
+        
+        errorOkBtn.addEventListener('click', () => {
+            hideModal(errorModal);
+        });
+
+        hostStartOverBtn.addEventListener('click', resetApp);
+        attendeeStartOverBtn.addEventListener('click', resetApp);
+
+        // Initialize the app on page load
+        initializeApp();
+    </script>
+</body>
+</html>

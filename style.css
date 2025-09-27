@@ -1,0 +1,98 @@
+:root{
+  --bg:#f6f8fb;
+  --card:#fff;
+  --muted:#666;
+  --accent:#0b63d6; /* blue */
+  --accent-2:#ff7a00; /* orange */
+  --radius:12px;
+  --container:1100px;
+  --shadow: 0 6px 18px rgba(20,30,50,0.08);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:#0f1724}
+.container{max-width:var(--container);margin:0 auto;padding:20px}
+
+/* Header */
+.site-header{
+  background:linear-gradient(90deg, #ffffffcc, #f0f6ffcc);
+  position:sticky;top:0;z-index:100;border-bottom:1px solid rgba(10,20,40,0.04);backdrop-filter:saturate(120%) blur(4px)
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:12px 20px}
+.brand h1{margin:0;font-size:20px;color:var(--accent)}
+.brand .tag{margin:0;font-size:12px;color:var(--muted)}
+.nav{display:flex;align-items:center;gap:12px}
+.nav a{color:var(--muted);text-decoration:none;padding:8px;border-radius:8px}
+.nav a:hover{background:rgba(11,99,214,0.06);color:var(--accent)}
+.btn{border:0;padding:8px 12px;border-radius:10px;background:transparent;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:var(--shadow)}
+.btn.ghost{border:1px solid rgba(10,20,40,0.06)}
+
+/* mobile nav */
+.mobile-menu-toggle{display:none;background:transparent;border:0;font-size:20px}
+.mobile-nav{display:none;flex-direction:column;padding:10px;border-top:1px solid rgba(0,0,0,0.06);background:#fff}
+.mobile-nav a{padding:10px 12px;border-radius:8px;text-decoration:none;color:var(--accent)}
+.mobile-nav a:hover{background:rgba(11,99,214,0.06)}
+
+/* hero */
+.hero{padding:48px 0}
+.hero-inner{display:flex;gap:30px;align-items:center}
+.hero-text{flex:1}
+.hero-text h2{font-size:28px;margin:0;color:#06234b}
+.hero-text p{color:var(--muted);margin:12px 0 18px}
+.hero-image img{width:420px;max-width:100%;border-radius:12px;box-shadow:var(--shadow)}
+.announcements{margin-top:14px;background:linear-gradient(90deg,#fff7ed,#fff);padding:10px;border-radius:8px;border:1px solid rgba(255,122,0,0.08);color:#8a4b00}
+
+/* sections */
+.section{padding:36px 0}
+.section-alt{background:linear-gradient(180deg,#f9fbff,transparent)}
+h3{margin-top:0;color:#0b213e}
+
+/* two-col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+
+/* cards grid */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:18px}
+.card{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+.card h4{margin:0 0 8px}
+.card p{color:var(--muted);font-size:14px}
+.price-card{background:var(--card);padding:18px;border-radius:12px;text-align:center;box-shadow:var(--shadow)}
+.price-card.featured{border:2px solid rgba(11,99,214,0.08)}
+.price-card .price{font-size:20px;color:var(--accent-2);margin:12px 0}
+
+/* gallery */
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.gallery-grid img{width:100%;height:160px;object-fit:cover;border-radius:8px;box-shadow:var(--shadow)}
+
+/* testimonials */
+.testimonials{background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow)}
+.testi p{margin:0;color:var(--muted)}
+
+/* contact form */
+form{display:flex;flex-direction:column;gap:10px;background:var(--card);padding:16px;border-radius:12px;box-shadow:var(--shadow)}
+label{font-size:13px;color:#0b213e}
+input,select,textarea{padding:10px;border-radius:8px;border:1px solid rgba(10,20,40,0.06);width:100%;font-size:14px}
+textarea{min-height:90px;resize:vertical}
+.form-actions{display:flex;gap:10px;align-items:center}
+.form-note{color:green;font-size:13px;margin-top:6px}
+
+/* map */
+.map-wrap{height:220px;border-radius:10px;overflow:hidden;border:1px solid rgba(10,20,40,0.04)}
+.map-wrap iframe{width:100%;height:100%;border:0}
+
+/* footer */
+.site-footer{padding:18px 0;margin-top:18px;background:transparent}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(10,20,40,0.04);padding-top:12px}
+.socials a{margin-left:12px;text-decoration:none;color:var(--muted)}
+copyright{display:block}
+footer .copyright{font-size:12px;color:var(--muted);text-align:center;padding:10px}
+
+/* responsive */
+@media (max-width:900px){
+  .two-col{grid-template-columns:1fr}
+  .hero-inner{flex-direction:column-reverse;text-align:center}
+  .nav{display:none}
+  .mobile-menu-toggle{display:block}
+  .mobile-nav{display:flex}
+}
